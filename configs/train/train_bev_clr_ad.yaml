@@ -12,11 +12,11 @@ shuffle: true                    # Shuffle training samples each epoch (affects 
 dset: 'trainval'                 # Dataset split to load in nuscenes_data.compile_data (e.g., 'train', 'trainval', 'mini').
 save_freq: 1000                  # Save a checkpoint every N steps.
 batch_size: 1                    # Per-step mini-batch size (must be divisible by len(device_ids) if using DataParallel).
-grad_acc: 5                      # Gradient accumulation steps. Effective batch size = batch_size * grad_acc.
+grad_acc: 4                      # Gradient accumulation steps. Effective batch size = batch_size * grad_acc.
 lr: 0.0003                       # Peak LR for OneCycleLR (if use_scheduler=true); base LR for constant schedule otherwise.
 use_scheduler: true              # Use OneCycleLR schedule (warms up then anneals).
 weight_decay: 0.0000001          # Adam/AdamW weight decay (L2 regularization).
-nworkers: 16                     # DataLoader workers (increase until I/O saturates but avoid fork issues on your system).
+nworkers: 8                     # DataLoader workers (increase until I/O saturates but avoid fork issues on your system).
 
 # ======================
 # Directories
@@ -43,7 +43,7 @@ rand_crop_and_resize: false      # If true, use random resize + crop in the data
 ncams: 6                         # Number of cameras per sample (nuScenes uses 6).
 nsweeps: 5                       # Number of RADAR sweeps to aggregate per sample (passed to the loader).
 lidar_nsweeps: 1                 # Number of LiDAR sweeps to aggregate per sample (used when use_lidar=true).
-grid_dim: [400, 16, 400]          # Voxel grid (Z, Y, X). Y is vertical bins; BEV plane is Z (forward) × X (right).
+grid_dim: [200, 8, 200]          # Voxel grid (Z, Y, X). Y is vertical bins; BEV plane is Z (forward) × X (right).
 
 # ======================
 # Core task selection

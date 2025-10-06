@@ -808,27 +808,6 @@ class SegnetTransformerLiftFuse(nn.Module):
             if self.is_master and not self.use_radar:
                 print("#############    CAM ONLY    ##############")
 
-        # --- NEW: channel adapters (1x1 conv tails) ---
-
-        self.rad_ch_proj = nn.Identity()
-        self.lid_ch_proj = nn.Identity()
-
-        if self.use_radar:
-            in_ch = 64 * (self.Z_rad // 2)  # 6400 or 12800
-            # if you ever set use_col=True, set rad_ch_proj = Identity instead
-            self.rad_ch_proj = nn.Sequential(
-                nn.Conv2d(in_ch, self.latent_dim, kernel_size=1, bias=False),
-                nn.InstanceNorm2d(self.latent_dim),
-                nn.GELU(),
-            )
-
-        if self.use_lidar and self.use_lidar_encoder:
-            in_ch = 64 * (self.Z_cam // 2)
-            self.lid_ch_proj = nn.Sequential(
-                nn.Conv2d(in_ch, self.latent_dim, kernel_size=1, bias=False),
-                nn.InstanceNorm2d(self.latent_dim),
-                nn.GELU(),
-            )
 
         if self.use_radar and self.use_lidar:
             # cross-attention module to fuse radar and LiDAR before camera fusion
@@ -1156,9 +1135,8 @@ class SegnetTransformerLiftFuse(nn.Module):
         if self.use_lidar:
             if self.use_lidar_encoder:
                 lid_bev_ = self.lid_ch_proj(lid_bev_)  # -> [B, latent_dim, Z, X]
-            else:
-                # lid_bev_ already comes from lidar_occ_compressor with latent_dim channels
-                pass
+            #else: lid_bev_ already comes from lidar_occ_compressor with latent_dim channels
+            
 
         # After computing rad_bev_ / lid_bev_
         B = rad_bev_.shape[0] if isinstance(rad_bev_, torch.Tensor) else B

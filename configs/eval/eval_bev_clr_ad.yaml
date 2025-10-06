@@ -10,7 +10,7 @@ log_freq: 100                    # Logging cadence (steps) for evaluation metric
 shuffle: false                   # Keep deterministic ordering for evaluation.
 dset: 'trainval'                 # Evaluate on the trainval split to mirror training data coverage.
 batch_size: 1                    # Evaluation uses batch size 1 (DataParallel still splits across device_ids).
-nworkers: 16                     # DataLoader workers; align with training unless resources require fewer.
+nworkers: 8                     # DataLoader workers; align with training unless resources require fewer.
 do_drn_val_split: true           # Also report metrics per day/rain/night subsets.
 
 # ======================
@@ -21,10 +21,10 @@ data_dir: '/../../../../../../beegfs/scratch/workspace/es_luheit04-NuScneDataset
 custom_dataroot: 'datasets/scaled_images'
                                  # Optional pre-scaled images root used when use_pre_scaled_imgs=true.
 log_dir: 'logs_nuscenes'         # TensorBoard/TensorboardX evaluation log root.
-init_dir: 'model_checkpoints/BEV_CLR_AD_1x5_3e-4s_09-41-19'
+init_dir: 'model_checkpoints/BEVCar'
                                  # Directory containing the checkpoint to evaluate.
 ignore_load: null                # Optional list/pattern of keys to ignore when loading the checkpoint.
-load_step: 14000                 # Specific training step checkpoint to load (set to null to load latest).
+load_step: 50000                 # Specific training step checkpoint to load (set to null to load latest).
 
 # ======================
 # Data parameters
@@ -33,12 +33,15 @@ final_dim: [448, 896]            # (H, W) image size after processing; matches t
 ncams: 6                         # Number of cameras per sample (nuScenes uses 6).
 nsweeps: 5                       # Number of RADAR sweeps aggregated per sample.
 lidar_nsweeps: 1                 # Number of LiDAR sweeps aggregated per sample (matches training pipeline).
+grid_dim: [200, 8, 200]          # Voxel grid (Z, Y, X). Y is vertical bins; BEV plane is Z (forward) × X (right).
+
 
 # ======================
 # Model parameters
 # ======================
 encoder_type: 'dino_v2'          # Image backbone: 'dino_v2' (ViT-B/14 adapter).
 radar_encoder_type: 'voxel_net'  # RADAR BEV encoder: currently 'voxel_net' (sparse voxel feature net).
+lidar_encoder_type: 'voxel_net' # LiDAR BEV encoder: currently 'voxel_net' (sparse voxel feature net).
 use_rpn_radar: false             # Keep RPN disabled as in training.
 train_task: 'both'               # Shared decoder for objects and semantic map tasks.
 use_radar: true                  # Enable RADAR branch during inference.
@@ -47,7 +50,7 @@ use_radar_encoder: true          # Expect (features, coords, num_voxels) tuple a
 use_radar_occupancy_map: false   # Do not swap to occupancy-map-based radar encoding.
 use_metaradar: false             # Disable handcrafted radar meta features (not used with VoxelNet tuple).
 use_shallow_metadata: true       # Enable lightweight radar metadata features.
-use_lidar: true                  # Enable LiDAR branch to match training setup.
+use_lidar: false                  # Enable LiDAR branch to match training setup.
 use_pre_scaled_imgs: false       # Read full-resolution images and resize/augment on-the-fly.
 use_obj_layer_only_on_map: true  # Map head predicts 7 classes; object head predicts the vehicle layer.
 init_query_with_image_feats: true
@@ -66,4 +69,3 @@ combine_feat_init_w_learned_q: true
                                  # Sum image-initialized queries with learned BEV queries + positional encodings.
 model_type: 'transformer'        # Transformer-based lifting/fusion model.
 learnable_fuse_query: true       # Include learned fusion query to stabilize radar/lidar fusion.
-
